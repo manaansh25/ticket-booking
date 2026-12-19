@@ -1,0 +1,28 @@
+# Local development profile. Reads credentials from the repository-root .env file
+# (the same file used by infra/docker-compose.dev.yml), so they are defined once.
+spring:
+  config:
+    import: optional:file:../.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_HOST_PORT:5433}/${POSTGRES_DB:berthline}
+    username: ${POSTGRES_USER:berthline}
+    password: ${POSTGRES_PASSWORD}
+  data:
+    redis:
+      host: localhost
+      port: ${REDIS_HOST_PORT:6379}
+
+management:
+  endpoint:
+    health:
+      show-details: always        # local only: shows db/redis status on /actuator/health
+
+berthline:
+  security:
+    refresh-cookie-secure: false        # plain http on localhost
+    allowed-origins:
+      - http://localhost:5173           # Vite dev server
+      - http://localhost:8081           # Swagger UI
+
+  booking:
+    simulated-confirmation: false       # bookings are confirmed through the (simulated) payment step

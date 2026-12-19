@@ -1,0 +1,19 @@
+# Test-only settings, layered over the main application.yml. Not a real secret.
+# The test profile replaces the default "local" one, so tests never read application-local.yml or .env.
+spring:
+  profiles:
+    active: test
+berthline:
+  security:
+    jwt-secret: test-only-signing-key-0123456789-abcdefghij
+  import:
+    datameet-dir: src/test/resources/datameet-fixture
+    verify-checksums: false            # the fixture is a small excerpt, not the pinned files
+  scheduling:
+    enabled: false                     # tests call background jobs directly
+  booking:
+    simulated-confirmation: true
+  gateway:
+    secret: test-only-gateway-key-0123456789-abcdefghij
+  payment:
+    reconcile-after: PT0S

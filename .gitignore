@@ -1,0 +1,37 @@
+# Secrets
+.env
+*.env.local
+
+# Java / Maven
+backend/target/
+*.class
+*.log
+hs_err_pid*
+
+# Node / frontend
+node_modules/
+frontend/dist/
+frontend/coverage/
+
+# IDEs
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.classpath
+.project
+.settings/
+.factorypath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Raw downloaded datasets (provenance documented in data/README.md)
+data/raw/
+
+# Load test outputs (curated results are committed under docs/load-test-results)
+load-tests/out/
+
+# Local browser-automation output
+.playwright-mcp/

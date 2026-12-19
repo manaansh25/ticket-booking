@@ -1,0 +1,103 @@
+spring:
+  application:
+    name: berthline
+  autoconfigure:
+    exclude:
+      # Modulith Moments (unused) switches @Scheduled processing on by itself, bypassing berthline.scheduling.enabled
+      - org.springframework.modulith.moments.autoconfigure.MomentsAutoConfiguration
+  profiles:
+    default: local
+  jpa:
+    open-in-view: false           # no lazy loading in controllers; transactions end in services
+    hibernate:
+      ddl-auto: validate          # schema is owned by Flyway; Hibernate only checks it
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    locations: classpath:db/migration
+  datasource:
+    hikari:
+      data-source-properties:
+        reWriteBatchedInserts: true      # one multi-row INSERT per batch: much faster imports
+      maximum-pool-size: 20
+
+server:
+  port: 8081                      # 8080 is commonly taken on dev machines
+  error:
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  pattern:
+    correlation: "[%X{requestId:-}] "   # request id on every readable log line
+
+berthline:
+  security:
+    jwt-secret: ${JWT_SECRET:}          # required, at least 32 bytes
+    access-token-ttl: PT15M
+    refresh-token-ttl: P7D
+    refresh-cookie-secure: true
+    allowed-origins: []                 # browser origins allowed to refresh / sign out
+    login-max-attempts: 5               # per client address + email
+    login-window: PT15M
+  admin:
+    email: ${ADMIN_EMAIL:}              # optional: creates the first administrator
+    password: ${ADMIN_PASSWORD:}
+  search:
+    max-days-ahead: 60                  # advance reservation period (simulation setting)
+  inventory:
+    run-days-ahead: 60                  # runs kept generated ahead of today
+    run-days-behind: 4                  # trains still on the way from earlier days
+    booking-opens-days-before: 60       # advance reservation period (simulation setting)
+  booking:
+    hold-duration: PT5M                 # seats are held this long while the passenger checks out
+    max-passengers: 6
+    waitlist-limit: 100                 # per run, class and quota; beyond it bookings are refused ("regret")
+    sweep-interval: PT15S               # how often lapsed holds are expired
+    simulated-confirmation: false       # confirm without payment: tests only (real path: payments)
+    tatkal-attempts-per-minute: 10      # per user; protects the opening-minute rush
+  cancellation:                         # SIMULATED charges, not official rules
+    clerkage: 60                        # per RAC / waiting-list passenger
+    flat-charges:                       # per confirmed passenger, 48 h or more before departure
+      "[1A]": 240
+      "[EC]": 240
+      "[2A]": 200
+      "[3A]": 180
+      "[CC]": 180
+      "[SL]": 120
+    pct-under-48h: 25                   # 12 to 48 h before departure (at least the flat charge)
+    pct-under-12h: 50                   # under 12 h (at least the flat charge)
+    no-refund-under-hours: 4            # confirmed passengers get nothing back below this
+  pnr:
+    enquiries-per-minute: 30            # per client address (public PNR status)
+  payment:
+    hold-grace: PT3M                   # starting payment extends the seat hold once, to at least this long
+    callback-secret: ${berthline.gateway.secret}   # the gateway's signing key, shared with it
+    callback-base-url: ${PAYMENT_CALLBACK_BASE_URL:}  # empty: http://localhost:{server port}
+    callback-tolerance: PT5M            # older (or future) signed callbacks are refused: replay protection
+    reconcile-after: PT1M               # open payments with no news this long are checked with the gateway
+    reconcile-interval: PT30S
+    refund-interval: PT1M
+    refund-max-attempts: 5
+  gateway:                              # the SIMULATED payment gateway (stands in for an external one)
+    secret: ${GATEWAY_SECRET:}          # required, at least 32 bytes; signs callbacks
+    session-timeout: PT10M              # an unfinished checkout ends as TIMED_OUT after this
+  import:
+    datameet-dir: ${DATAMEET_DIR:../data/raw/datameet}   # relative to the backend folder
+    verify-checksums: true

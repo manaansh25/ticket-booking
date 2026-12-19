@@ -1,0 +1,5 @@
+# Container profile: one JSON object per log line (ECS format), including requestId.
+logging:
+  structured:
+    format:
+      console: ecs

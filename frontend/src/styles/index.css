@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+/*
+ * Berthline design tokens.
+ * Warm paper neutrals and near-black ink, with one deep green for actions.
+ * Status colours are reserved for meaning (errors, holds), never decoration.
+ * Every text/background pair below meets WCAG AA contrast (4.5:1) or better.
+ */
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+
+  --color-paper: #f6f5f1;        /* page background */
+  --color-surface: #ffffff;      /* panels, inputs */
+  --color-line: #dcd9d1;         /* hairline borders */
+  --color-line-strong: #a9a59b;  /* input borders */
+
+  --color-ink: #1d1c1a;          /* body text */
+  --color-ink-muted: #5b5850;    /* secondary text, 6.6:1 on paper */
+  --color-ink-subtle: #6f6b62;   /* hints, 5.0:1 on surface */
+
+  --color-brand: #0e5a4c;        /* primary actions, 7.9:1 with white */
+  --color-brand-hover: #0a463b;
+  --color-brand-soft: #e2eeea;
+
+  --color-danger: #a8231b;
+  --color-danger-soft: #fbebe9;
+  --color-hold: #8a5a00;         /* temporarily held seats, later phases */
+  --color-hold-soft: #fbf1dc;
+  --color-success: #1d6b3a;
+  --color-success-soft: #e5f2e9;
+
+  --radius-control: 4px;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Times, PNRs and train numbers line up in columns. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

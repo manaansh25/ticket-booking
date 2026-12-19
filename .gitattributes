@@ -1,0 +1,18 @@
+# Normalise text to LF in the repository; check out with native endings by default
+* text=auto eol=lf
+
+# Windows scripts must keep CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Unix scripts must keep LF
+mvnw text eol=lf
+*.sh text eol=lf
+
+# Binary
+*.jar binary
+*.png binary
+*.jpg binary
+*.pdf binary
+*.woff2 binary
